@@ -12,6 +12,7 @@
 #' @field tracking_frequency How often prompts run (weekly, daily, monthly, ...) character [optional]
 #' @field role Whether the key belongs to the account owner or a team member character [optional]
 #' @field api_key_project_ids The projects the calling API key is limited to; null for a key that sees the whole account, and for OAuth list(integer) [optional]
+#' @field api_key_expires_at When the calling API key stops working; null for a key that never expires, and for OAuth character [optional]
 #' @field subscription  \link{GetAccount200ResponseSubscription} [optional]
 #' @field limits  \link{GetAccount200ResponseLimits} [optional]
 #' @field rate_limits  \link{GetAccount200ResponseRateLimits} [optional]
@@ -27,6 +28,7 @@ GetAccount200Response <- R6::R6Class(
     `tracking_frequency` = NULL,
     `role` = NULL,
     `api_key_project_ids` = NULL,
+    `api_key_expires_at` = NULL,
     `subscription` = NULL,
     `limits` = NULL,
     `rate_limits` = NULL,
@@ -40,12 +42,13 @@ GetAccount200Response <- R6::R6Class(
     #' @param tracking_frequency How often prompts run (weekly, daily, monthly, ...)
     #' @param role Whether the key belongs to the account owner or a team member
     #' @param api_key_project_ids The projects the calling API key is limited to; null for a key that sees the whole account, and for OAuth
+    #' @param api_key_expires_at When the calling API key stops working; null for a key that never expires, and for OAuth
     #' @param subscription subscription
     #' @param limits limits
     #' @param rate_limits rate_limits
     #' @param request_id request_id
     #' @param ... Other optional arguments.
-    initialize = function(`plan` = NULL, `plan_name` = NULL, `tracking_frequency` = NULL, `role` = NULL, `api_key_project_ids` = NULL, `subscription` = NULL, `limits` = NULL, `rate_limits` = NULL, `request_id` = NULL, ...) {
+    initialize = function(`plan` = NULL, `plan_name` = NULL, `tracking_frequency` = NULL, `role` = NULL, `api_key_project_ids` = NULL, `api_key_expires_at` = NULL, `subscription` = NULL, `limits` = NULL, `rate_limits` = NULL, `request_id` = NULL, ...) {
       if (!is.null(`plan`)) {
         if (!(is.character(`plan`) && length(`plan`) == 1)) {
           stop(paste("Error! Invalid data for `plan`. Must be a string:", `plan`))
@@ -77,6 +80,12 @@ GetAccount200Response <- R6::R6Class(
         stopifnot(is.vector(`api_key_project_ids`), length(`api_key_project_ids`) != 0)
         sapply(`api_key_project_ids`, function(x) stopifnot(is.character(x)))
         self$`api_key_project_ids` <- `api_key_project_ids`
+      }
+      if (!is.null(`api_key_expires_at`)) {
+        if (!is.character(`api_key_expires_at`)) {
+          stop(paste("Error! Invalid data for `api_key_expires_at`. Must be a string:", `api_key_expires_at`))
+        }
+        self$`api_key_expires_at` <- `api_key_expires_at`
       }
       if (!is.null(`subscription`)) {
         stopifnot(R6::is.R6(`subscription`))
@@ -149,6 +158,10 @@ GetAccount200Response <- R6::R6Class(
         GetAccount200ResponseObject[["api_key_project_ids"]] <-
           self$`api_key_project_ids`
       }
+      if (!is.null(self$`api_key_expires_at`)) {
+        GetAccount200ResponseObject[["api_key_expires_at"]] <-
+          self$`api_key_expires_at`
+      }
       if (!is.null(self$`subscription`)) {
         GetAccount200ResponseObject[["subscription"]] <-
           self$extractSimpleType(self$`subscription`)
@@ -216,6 +229,9 @@ GetAccount200Response <- R6::R6Class(
       if (!is.null(this_object$`api_key_project_ids`)) {
         self$`api_key_project_ids` <- ApiClient$new()$deserializeObj(this_object$`api_key_project_ids`, "array[integer]", loadNamespace("llmpulse"))
       }
+      if (!is.null(this_object$`api_key_expires_at`)) {
+        self$`api_key_expires_at` <- this_object$`api_key_expires_at`
+      }
       if (!is.null(this_object$`subscription`)) {
         `subscription_object` <- GetAccount200ResponseSubscription$new()
         `subscription_object`$fromJSON(jsonlite::toJSON(this_object$`subscription`, auto_unbox = TRUE, digits = NA))
@@ -263,6 +279,7 @@ GetAccount200Response <- R6::R6Class(
       }
       self$`role` <- this_object$`role`
       self$`api_key_project_ids` <- ApiClient$new()$deserializeObj(this_object$`api_key_project_ids`, "array[integer]", loadNamespace("llmpulse"))
+      self$`api_key_expires_at` <- this_object$`api_key_expires_at`
       self$`subscription` <- GetAccount200ResponseSubscription$new()$fromJSON(jsonlite::toJSON(this_object$`subscription`, auto_unbox = TRUE, digits = NA))
       self$`limits` <- GetAccount200ResponseLimits$new()$fromJSON(jsonlite::toJSON(this_object$`limits`, auto_unbox = TRUE, digits = NA))
       self$`rate_limits` <- GetAccount200ResponseRateLimits$new()$fromJSON(jsonlite::toJSON(this_object$`rate_limits`, auto_unbox = TRUE, digits = NA))

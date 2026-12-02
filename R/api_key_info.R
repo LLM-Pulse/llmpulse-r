@@ -15,7 +15,8 @@
 #' @field project_ids The projects the key is limited to; empty for an account-wide key. list(integer)
 #' @field created_at  character
 #' @field last_used_at Updated at most once a minute. character
-#' @field revoked_at  character
+#' @field revoked_at When the key was revoked; null for a key that was never revoked, including one that only expired. character
+#' @field expires_at When the key stops working, set when it is created; null for a key that never expires. A key past this time answers ERR_REVOKED_API_KEY, as a revoked key does. character [optional]
 #' @importFrom R6 R6Class
 #' @importFrom jsonlite fromJSON toJSON
 #' @export
@@ -31,6 +32,7 @@ ApiKeyInfo <- R6::R6Class(
     `created_at` = NULL,
     `last_used_at` = NULL,
     `revoked_at` = NULL,
+    `expires_at` = NULL,
 
     #' @description
     #' Initialize a new ApiKeyInfo class.
@@ -43,9 +45,10 @@ ApiKeyInfo <- R6::R6Class(
     #' @param project_ids The projects the key is limited to; empty for an account-wide key.
     #' @param created_at created_at
     #' @param last_used_at Updated at most once a minute.
-    #' @param revoked_at revoked_at
+    #' @param revoked_at When the key was revoked; null for a key that was never revoked, including one that only expired.
+    #' @param expires_at When the key stops working, set when it is created; null for a key that never expires. A key past this time answers ERR_REVOKED_API_KEY, as a revoked key does.
     #' @param ... Other optional arguments.
-    initialize = function(`id`, `name`, `prefix`, `scope`, `project_scoped`, `project_ids`, `created_at`, `last_used_at`, `revoked_at`, ...) {
+    initialize = function(`id`, `name`, `prefix`, `scope`, `project_scoped`, `project_ids`, `created_at`, `last_used_at`, `revoked_at`, `expires_at` = NULL, ...) {
       if (!missing(`id`)) {
         if (!(is.numeric(`id`) && length(`id`) == 1)) {
           stop(paste("Error! Invalid data for `id`. Must be an integer:", `id`))
@@ -101,6 +104,12 @@ ApiKeyInfo <- R6::R6Class(
           stop(paste("Error! Invalid data for `revoked_at`. Must be a string:", `revoked_at`))
         }
         self$`revoked_at` <- `revoked_at`
+      }
+      if (!is.null(`expires_at`)) {
+        if (!is.character(`expires_at`)) {
+          stop(paste("Error! Invalid data for `expires_at`. Must be a string:", `expires_at`))
+        }
+        self$`expires_at` <- `expires_at`
       }
     },
 
@@ -171,6 +180,10 @@ ApiKeyInfo <- R6::R6Class(
         ApiKeyInfoObject[["revoked_at"]] <-
           self$`revoked_at`
       }
+      if (!is.null(self$`expires_at`)) {
+        ApiKeyInfoObject[["expires_at"]] <-
+          self$`expires_at`
+      }
       return(ApiKeyInfoObject)
     },
 
@@ -211,6 +224,9 @@ ApiKeyInfo <- R6::R6Class(
       if (!is.null(this_object$`revoked_at`)) {
         self$`revoked_at` <- this_object$`revoked_at`
       }
+      if (!is.null(this_object$`expires_at`)) {
+        self$`expires_at` <- this_object$`expires_at`
+      }
       self
     },
 
@@ -244,6 +260,7 @@ ApiKeyInfo <- R6::R6Class(
       self$`created_at` <- this_object$`created_at`
       self$`last_used_at` <- this_object$`last_used_at`
       self$`revoked_at` <- this_object$`revoked_at`
+      self$`expires_at` <- this_object$`expires_at`
       self
     },
 
