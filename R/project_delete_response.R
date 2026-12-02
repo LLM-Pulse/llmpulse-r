@@ -11,7 +11,7 @@
 #' @field deleted Always true character
 #' @field name The deleted project's name character
 #' @field url The deleted project's website character
-#' @field note What happens next; the deletion cannot be undone character
+#' @field note What happens next; the project can be restored in the app for 14 days, then it is deleted for good character
 #' @field request_id  character
 #' @importFrom R6 R6Class
 #' @importFrom jsonlite fromJSON toJSON
@@ -33,7 +33,7 @@ ProjectDeleteResponse <- R6::R6Class(
     #' @param deleted Always true
     #' @param name The deleted project's name
     #' @param url The deleted project's website
-    #' @param note What happens next; the deletion cannot be undone
+    #' @param note What happens next; the project can be restored in the app for 14 days, then it is deleted for good
     #' @param request_id request_id
     #' @param ... Other optional arguments.
     initialize = function(`project_id`, `deleted`, `name`, `url`, `note`, `request_id`, ...) {
