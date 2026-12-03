@@ -8,6 +8,9 @@ Name | Type | Description | Notes
 **id** | **integer** |  | 
 **prompt_id** | **integer** |  | 
 **prompt_text** | **character** |  | 
+**location_id** | **integer** | Saved tracking location ID of this answer&#39;s prompt, or null for country-level prompts | [optional] 
+**location_label** | **character** | Saved tracking location label of this answer&#39;s prompt, or null for country-level prompts | [optional] 
+**location_kind** | **character** | Saved tracking location kind (city, neighborhood or point), or null for country-level prompts | [optional] 
 **model** | **character** |  | [Enum: [chatgpt, perplexity, ai_mode, ai_overview, gemini, copilot, amazon_rufus, claude, grok, deepseek, naver_ai, baidu_ai, meta_ai, naver_ai_tab, qwen, doubao, bing_ai_mode, bing_ai_overview]] 
 **executed_at** | **character** |  | 
 **duration_ms** | **numeric** | Milliseconds our pipeline spent processing the collected answer, rounded to one decimal place | 

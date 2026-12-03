@@ -11,7 +11,7 @@ Method | HTTP request | Description
 
 
 # **GetSentimentTags**
-> SentimentTagsResponse GetSentimentTags(project_id, range = var.range, from = var.from, to = var.to, model = var.model, collection_id = var.collection_id, country_code = var.country_code, language_code = var.language_code, brand_kind = var.brand_kind, analysis = var.analysis, topic = var.topic, query = var.query, brand = var.brand, sort = "mentions", sort_dir = "desc", page = 1, per_page = 20, output = var.output)
+> SentimentTagsResponse GetSentimentTags(project_id, range = var.range, from = var.from, to = var.to, model = var.model, collection_id = var.collection_id, country_code = var.country_code, location_id = var.location_id, language_code = var.language_code, brand_kind = var.brand_kind, analysis = var.analysis, topic = var.topic, query = var.query, brand = var.brand, sort = "mentions", sort_dir = "desc", page = 1, per_page = 20, output = var.output)
 
 Sentiment by tag (Growth plan or above)
 
@@ -31,6 +31,7 @@ var_to <- "to_example" # character | End of the window. A date-only value such a
 var_model <- "model_example" # character | Filter by one AI model. It must be a model enabled for the API key's user: an unknown value, or a model the user has not enabled, returns 422 ERR_INVALID_PARAM with the valid values in the message. (Optional)
 var_collection_id <- "12,34" # character | One collection/tag ID or a comma-separated list of IDs. A query value is always a string on the wire, so it is typed as one: the previous integer-or-string union made generators emit a wrapper type they could not serialize. (Optional)
 var_country_code <- "country_code_example" # character | One ISO country code or a comma-separated list (e.g. US,GB,DE) (Optional)
+var_location_id <- "812,none" # character | Filter by one or more saved location IDs (comma-separated) or \"none\" for prompts tracked for the whole country with no location. Omit to include all prompts. (Optional)
 var_language_code <- "language_code_example" # character | One ISO language code or a comma-separated list (e.g. en,es,de) (Optional)
 var_brand_kind <- "brand_kind_example" # character | Filter by brand kind: brand (own brand/products), brand_other (competitors/other brands), non_brand (generic, no brand named). For fair 1:1 brand-vs-competitor comparisons (visibility, share of voice), use non_brand: brand-focused prompts skew results toward the brand they name. The in-app Overview page applies non_brand by default. (Optional)
 var_analysis <- "analysis_example" # character | One sentiment level or a comma-separated list: very_positive, positive, neutral, negative, very_negative (Optional)
@@ -47,8 +48,8 @@ api_instance <- SentimentsApi$new()
 # Configure HTTP bearer authorization: BearerAuth
 api_instance$api_client$bearer_token <- Sys.getenv("BEARER_TOKEN")
 # to save the result into a file, simply add the optional `data_file` parameter, e.g.
-# result <- api_instance$GetSentimentTags(var_project_id, range = var_range, from = var_from, to = var_to, model = var_model, collection_id = var_collection_id, country_code = var_country_code, language_code = var_language_code, brand_kind = var_brand_kind, analysis = var_analysis, topic = var_topic, query = var_query, brand = var_brand, sort = var_sort, sort_dir = var_sort_dir, page = var_page, per_page = var_per_page, output = var_outputdata_file = "result.txt")
-result <- api_instance$GetSentimentTags(var_project_id, range = var_range, from = var_from, to = var_to, model = var_model, collection_id = var_collection_id, country_code = var_country_code, language_code = var_language_code, brand_kind = var_brand_kind, analysis = var_analysis, topic = var_topic, query = var_query, brand = var_brand, sort = var_sort, sort_dir = var_sort_dir, page = var_page, per_page = var_per_page, output = var_output)
+# result <- api_instance$GetSentimentTags(var_project_id, range = var_range, from = var_from, to = var_to, model = var_model, collection_id = var_collection_id, country_code = var_country_code, location_id = var_location_id, language_code = var_language_code, brand_kind = var_brand_kind, analysis = var_analysis, topic = var_topic, query = var_query, brand = var_brand, sort = var_sort, sort_dir = var_sort_dir, page = var_page, per_page = var_per_page, output = var_outputdata_file = "result.txt")
+result <- api_instance$GetSentimentTags(var_project_id, range = var_range, from = var_from, to = var_to, model = var_model, collection_id = var_collection_id, country_code = var_country_code, location_id = var_location_id, language_code = var_language_code, brand_kind = var_brand_kind, analysis = var_analysis, topic = var_topic, query = var_query, brand = var_brand, sort = var_sort, sort_dir = var_sort_dir, page = var_page, per_page = var_per_page, output = var_output)
 dput(result)
 ```
 
@@ -63,6 +64,7 @@ Name | Type | Description  | Notes
  **model** | Enum [chatgpt, perplexity, ai_mode, ai_overview, gemini, copilot, amazon_rufus, claude, grok, deepseek, naver_ai, baidu_ai, meta_ai, naver_ai_tab, qwen, doubao, bing_ai_mode, bing_ai_overview] | Filter by one AI model. It must be a model enabled for the API key&#39;s user: an unknown value, or a model the user has not enabled, returns 422 ERR_INVALID_PARAM with the valid values in the message. | [optional] 
  **collection_id** | **character**| One collection/tag ID or a comma-separated list of IDs. A query value is always a string on the wire, so it is typed as one: the previous integer-or-string union made generators emit a wrapper type they could not serialize. | [optional] 
  **country_code** | **character**| One ISO country code or a comma-separated list (e.g. US,GB,DE) | [optional] 
+ **location_id** | **character**| Filter by one or more saved location IDs (comma-separated) or \&quot;none\&quot; for prompts tracked for the whole country with no location. Omit to include all prompts. | [optional] 
  **language_code** | **character**| One ISO language code or a comma-separated list (e.g. en,es,de) | [optional] 
  **brand_kind** | Enum [brand, brand_other, non_brand] | Filter by brand kind: brand (own brand/products), brand_other (competitors/other brands), non_brand (generic, no brand named). For fair 1:1 brand-vs-competitor comparisons (visibility, share of voice), use non_brand: brand-focused prompts skew results toward the brand they name. The in-app Overview page applies non_brand by default. | [optional] 
  **analysis** | **character**| One sentiment level or a comma-separated list: very_positive, positive, neutral, negative, very_negative | [optional] 
@@ -96,7 +98,7 @@ Name | Type | Description  | Notes
 | **422** | Invalid parameters |  -  |
 
 # **GetSentimentTopics**
-> SentimentTopicsResponse GetSentimentTopics(project_id, range = var.range, from = var.from, to = var.to, model = var.model, collection_id = var.collection_id, country_code = var.country_code, language_code = var.language_code, brand_kind = var.brand_kind, analysis = var.analysis, topic = var.topic, query = var.query, brand = var.brand, sort = "mentions", sort_dir = "desc", page = 1, per_page = 20, output = var.output)
+> SentimentTopicsResponse GetSentimentTopics(project_id, range = var.range, from = var.from, to = var.to, model = var.model, collection_id = var.collection_id, country_code = var.country_code, location_id = var.location_id, language_code = var.language_code, brand_kind = var.brand_kind, analysis = var.analysis, topic = var.topic, query = var.query, brand = var.brand, sort = "mentions", sort_dir = "desc", page = 1, per_page = 20, output = var.output)
 
 Sentiment by topic (Growth plan or above)
 
@@ -116,6 +118,7 @@ var_to <- "to_example" # character | End of the window. A date-only value such a
 var_model <- "model_example" # character | Filter by one AI model. It must be a model enabled for the API key's user: an unknown value, or a model the user has not enabled, returns 422 ERR_INVALID_PARAM with the valid values in the message. (Optional)
 var_collection_id <- "12,34" # character | One collection/tag ID or a comma-separated list of IDs. A query value is always a string on the wire, so it is typed as one: the previous integer-or-string union made generators emit a wrapper type they could not serialize. (Optional)
 var_country_code <- "country_code_example" # character | One ISO country code or a comma-separated list (e.g. US,GB,DE) (Optional)
+var_location_id <- "812,none" # character | Filter by one or more saved location IDs (comma-separated) or \"none\" for prompts tracked for the whole country with no location. Omit to include all prompts. (Optional)
 var_language_code <- "language_code_example" # character | One ISO language code or a comma-separated list (e.g. en,es,de) (Optional)
 var_brand_kind <- "brand_kind_example" # character | Filter by brand kind: brand (own brand/products), brand_other (competitors/other brands), non_brand (generic, no brand named). For fair 1:1 brand-vs-competitor comparisons (visibility, share of voice), use non_brand: brand-focused prompts skew results toward the brand they name. The in-app Overview page applies non_brand by default. (Optional)
 var_analysis <- "analysis_example" # character | One sentiment level or a comma-separated list: very_positive, positive, neutral, negative, very_negative (Optional)
@@ -132,8 +135,8 @@ api_instance <- SentimentsApi$new()
 # Configure HTTP bearer authorization: BearerAuth
 api_instance$api_client$bearer_token <- Sys.getenv("BEARER_TOKEN")
 # to save the result into a file, simply add the optional `data_file` parameter, e.g.
-# result <- api_instance$GetSentimentTopics(var_project_id, range = var_range, from = var_from, to = var_to, model = var_model, collection_id = var_collection_id, country_code = var_country_code, language_code = var_language_code, brand_kind = var_brand_kind, analysis = var_analysis, topic = var_topic, query = var_query, brand = var_brand, sort = var_sort, sort_dir = var_sort_dir, page = var_page, per_page = var_per_page, output = var_outputdata_file = "result.txt")
-result <- api_instance$GetSentimentTopics(var_project_id, range = var_range, from = var_from, to = var_to, model = var_model, collection_id = var_collection_id, country_code = var_country_code, language_code = var_language_code, brand_kind = var_brand_kind, analysis = var_analysis, topic = var_topic, query = var_query, brand = var_brand, sort = var_sort, sort_dir = var_sort_dir, page = var_page, per_page = var_per_page, output = var_output)
+# result <- api_instance$GetSentimentTopics(var_project_id, range = var_range, from = var_from, to = var_to, model = var_model, collection_id = var_collection_id, country_code = var_country_code, location_id = var_location_id, language_code = var_language_code, brand_kind = var_brand_kind, analysis = var_analysis, topic = var_topic, query = var_query, brand = var_brand, sort = var_sort, sort_dir = var_sort_dir, page = var_page, per_page = var_per_page, output = var_outputdata_file = "result.txt")
+result <- api_instance$GetSentimentTopics(var_project_id, range = var_range, from = var_from, to = var_to, model = var_model, collection_id = var_collection_id, country_code = var_country_code, location_id = var_location_id, language_code = var_language_code, brand_kind = var_brand_kind, analysis = var_analysis, topic = var_topic, query = var_query, brand = var_brand, sort = var_sort, sort_dir = var_sort_dir, page = var_page, per_page = var_per_page, output = var_output)
 dput(result)
 ```
 
@@ -148,6 +151,7 @@ Name | Type | Description  | Notes
  **model** | Enum [chatgpt, perplexity, ai_mode, ai_overview, gemini, copilot, amazon_rufus, claude, grok, deepseek, naver_ai, baidu_ai, meta_ai, naver_ai_tab, qwen, doubao, bing_ai_mode, bing_ai_overview] | Filter by one AI model. It must be a model enabled for the API key&#39;s user: an unknown value, or a model the user has not enabled, returns 422 ERR_INVALID_PARAM with the valid values in the message. | [optional] 
  **collection_id** | **character**| One collection/tag ID or a comma-separated list of IDs. A query value is always a string on the wire, so it is typed as one: the previous integer-or-string union made generators emit a wrapper type they could not serialize. | [optional] 
  **country_code** | **character**| One ISO country code or a comma-separated list (e.g. US,GB,DE) | [optional] 
+ **location_id** | **character**| Filter by one or more saved location IDs (comma-separated) or \&quot;none\&quot; for prompts tracked for the whole country with no location. Omit to include all prompts. | [optional] 
  **language_code** | **character**| One ISO language code or a comma-separated list (e.g. en,es,de) | [optional] 
  **brand_kind** | Enum [brand, brand_other, non_brand] | Filter by brand kind: brand (own brand/products), brand_other (competitors/other brands), non_brand (generic, no brand named). For fair 1:1 brand-vs-competitor comparisons (visibility, share of voice), use non_brand: brand-focused prompts skew results toward the brand they name. The in-app Overview page applies non_brand by default. | [optional] 
  **analysis** | **character**| One sentiment level or a comma-separated list: very_positive, positive, neutral, negative, very_negative | [optional] 
@@ -233,7 +237,7 @@ Name | Type | Description  | Notes
 | **403** | Endpoint requires the Growth plan or above |  -  |
 
 # **ListSentimentRecords**
-> SentimentsResponse ListSentimentRecords(project_id, competitor_id = var.competitor_id, brand_only = var.brand_only, analysis = var.analysis, model = var.model, collection_id = var.collection_id, country_code = var.country_code, language_code = var.language_code, from = var.from, to = var.to, page = 1, per_page = 20)
+> SentimentsResponse ListSentimentRecords(project_id, competitor_id = var.competitor_id, brand_only = var.brand_only, analysis = var.analysis, model = var.model, collection_id = var.collection_id, country_code = var.country_code, location_id = var.location_id, language_code = var.language_code, from = var.from, to = var.to, page = 1, per_page = 20)
 
 List sentiment records (Growth plan or above)
 
@@ -253,6 +257,7 @@ var_analysis <- "analysis_example" # character | One sentiment level or a comma-
 var_model <- "model_example" # character | Filter by one AI model. It must be a model enabled for the API key's user: an unknown value, or a model the user has not enabled, returns 422 ERR_INVALID_PARAM with the valid values in the message. (Optional)
 var_collection_id <- "12,34" # character | One collection/tag ID or a comma-separated list of IDs. A query value is always a string on the wire, so it is typed as one: the previous integer-or-string union made generators emit a wrapper type they could not serialize. (Optional)
 var_country_code <- "country_code_example" # character | One ISO country code or a comma-separated list (e.g. US,GB,DE) (Optional)
+var_location_id <- "812,none" # character | Filter by one or more saved location IDs (comma-separated) or \"none\" for prompts tracked for the whole country with no location. Omit to include all prompts. (Optional)
 var_language_code <- "language_code_example" # character | One ISO language code or a comma-separated list (e.g. en,es,de) (Optional)
 var_from <- "from_example" # character | Start of the window. Sent alone, the window runs from it to the end of today. A from later than to, or a window longer than 1,500 days, returns 422 ERR_INVALID_PARAM. (Optional)
 var_to <- "to_example" # character | End of the window. A date-only value such as 2026-09-01 covers that whole day. Pass a full timestamp to end the window earlier. Sent without from, the window covers the 30 days that end on it. (Optional)
@@ -263,8 +268,8 @@ api_instance <- SentimentsApi$new()
 # Configure HTTP bearer authorization: BearerAuth
 api_instance$api_client$bearer_token <- Sys.getenv("BEARER_TOKEN")
 # to save the result into a file, simply add the optional `data_file` parameter, e.g.
-# result <- api_instance$ListSentimentRecords(var_project_id, competitor_id = var_competitor_id, brand_only = var_brand_only, analysis = var_analysis, model = var_model, collection_id = var_collection_id, country_code = var_country_code, language_code = var_language_code, from = var_from, to = var_to, page = var_page, per_page = var_per_pagedata_file = "result.txt")
-result <- api_instance$ListSentimentRecords(var_project_id, competitor_id = var_competitor_id, brand_only = var_brand_only, analysis = var_analysis, model = var_model, collection_id = var_collection_id, country_code = var_country_code, language_code = var_language_code, from = var_from, to = var_to, page = var_page, per_page = var_per_page)
+# result <- api_instance$ListSentimentRecords(var_project_id, competitor_id = var_competitor_id, brand_only = var_brand_only, analysis = var_analysis, model = var_model, collection_id = var_collection_id, country_code = var_country_code, location_id = var_location_id, language_code = var_language_code, from = var_from, to = var_to, page = var_page, per_page = var_per_pagedata_file = "result.txt")
+result <- api_instance$ListSentimentRecords(var_project_id, competitor_id = var_competitor_id, brand_only = var_brand_only, analysis = var_analysis, model = var_model, collection_id = var_collection_id, country_code = var_country_code, location_id = var_location_id, language_code = var_language_code, from = var_from, to = var_to, page = var_page, per_page = var_per_page)
 dput(result)
 ```
 
@@ -279,6 +284,7 @@ Name | Type | Description  | Notes
  **model** | Enum [chatgpt, perplexity, ai_mode, ai_overview, gemini, copilot, amazon_rufus, claude, grok, deepseek, naver_ai, baidu_ai, meta_ai, naver_ai_tab, qwen, doubao, bing_ai_mode, bing_ai_overview] | Filter by one AI model. It must be a model enabled for the API key&#39;s user: an unknown value, or a model the user has not enabled, returns 422 ERR_INVALID_PARAM with the valid values in the message. | [optional] 
  **collection_id** | **character**| One collection/tag ID or a comma-separated list of IDs. A query value is always a string on the wire, so it is typed as one: the previous integer-or-string union made generators emit a wrapper type they could not serialize. | [optional] 
  **country_code** | **character**| One ISO country code or a comma-separated list (e.g. US,GB,DE) | [optional] 
+ **location_id** | **character**| Filter by one or more saved location IDs (comma-separated) or \&quot;none\&quot; for prompts tracked for the whole country with no location. Omit to include all prompts. | [optional] 
  **language_code** | **character**| One ISO language code or a comma-separated list (e.g. en,es,de) | [optional] 
  **from** | **character**| Start of the window. Sent alone, the window runs from it to the end of today. A from later than to, or a window longer than 1,500 days, returns 422 ERR_INVALID_PARAM. | [optional] 
  **to** | **character**| End of the window. A date-only value such as 2026-09-01 covers that whole day. Pass a full timestamp to end the window earlier. Sent without from, the window covers the 30 days that end on it. | [optional] 

@@ -14,6 +14,7 @@
 #' @field collection_ids  list(integer) [optional]
 #' @field domains  list(character) [optional]
 #' @field country_code Comma-separated country codes character [optional]
+#' @field location_id The location_id parameter as sent (one id, none, or a comma-separated list) character [optional]
 #' @field language_code Comma-separated language codes character [optional]
 #' @field prompt The prompt id filter integer [optional]
 #' @field prompt_type Comma-separated prompt types character [optional]
@@ -34,6 +35,7 @@ MetricsFiltersEcho <- R6::R6Class(
     `collection_ids` = NULL,
     `domains` = NULL,
     `country_code` = NULL,
+    `location_id` = NULL,
     `language_code` = NULL,
     `prompt` = NULL,
     `prompt_type` = NULL,
@@ -52,6 +54,7 @@ MetricsFiltersEcho <- R6::R6Class(
     #' @param collection_ids collection_ids
     #' @param domains domains
     #' @param country_code Comma-separated country codes
+    #' @param location_id The location_id parameter as sent (one id, none, or a comma-separated list)
     #' @param language_code Comma-separated language codes
     #' @param prompt The prompt id filter
     #' @param prompt_type Comma-separated prompt types
@@ -60,7 +63,7 @@ MetricsFiltersEcho <- R6::R6Class(
     #' @param include_project include_project
     #' @param query Only present when a query filter was given
     #' @param ... Other optional arguments.
-    initialize = function(`metrics` = NULL, `granularity` = NULL, `model` = NULL, `collection_id` = NULL, `collection_ids` = NULL, `domains` = NULL, `country_code` = NULL, `language_code` = NULL, `prompt` = NULL, `prompt_type` = NULL, `brand_kind` = NULL, `competitors` = NULL, `include_project` = NULL, `query` = NULL, ...) {
+    initialize = function(`metrics` = NULL, `granularity` = NULL, `model` = NULL, `collection_id` = NULL, `collection_ids` = NULL, `domains` = NULL, `country_code` = NULL, `location_id` = NULL, `language_code` = NULL, `prompt` = NULL, `prompt_type` = NULL, `brand_kind` = NULL, `competitors` = NULL, `include_project` = NULL, `query` = NULL, ...) {
       if (!is.null(`metrics`)) {
         stopifnot(is.vector(`metrics`), length(`metrics`) != 0)
         sapply(`metrics`, function(x) stopifnot(is.character(x)))
@@ -99,6 +102,12 @@ MetricsFiltersEcho <- R6::R6Class(
           stop(paste("Error! Invalid data for `country_code`. Must be a string:", `country_code`))
         }
         self$`country_code` <- `country_code`
+      }
+      if (!is.null(`location_id`)) {
+        if (!(is.character(`location_id`) && length(`location_id`) == 1)) {
+          stop(paste("Error! Invalid data for `location_id`. Must be a string:", `location_id`))
+        }
+        self$`location_id` <- `location_id`
       }
       if (!is.null(`language_code`)) {
         if (!(is.character(`language_code`) && length(`language_code`) == 1)) {
@@ -202,6 +211,10 @@ MetricsFiltersEcho <- R6::R6Class(
         MetricsFiltersEchoObject[["country_code"]] <-
           self$`country_code`
       }
+      if (!is.null(self$`location_id`)) {
+        MetricsFiltersEchoObject[["location_id"]] <-
+          self$`location_id`
+      }
       if (!is.null(self$`language_code`)) {
         MetricsFiltersEchoObject[["language_code"]] <-
           self$`language_code`
@@ -261,6 +274,9 @@ MetricsFiltersEcho <- R6::R6Class(
       if (!is.null(this_object$`country_code`)) {
         self$`country_code` <- this_object$`country_code`
       }
+      if (!is.null(this_object$`location_id`)) {
+        self$`location_id` <- this_object$`location_id`
+      }
       if (!is.null(this_object$`language_code`)) {
         self$`language_code` <- this_object$`language_code`
       }
@@ -310,6 +326,7 @@ MetricsFiltersEcho <- R6::R6Class(
       self$`collection_ids` <- ApiClient$new()$deserializeObj(this_object$`collection_ids`, "array[integer]", loadNamespace("llmpulse"))
       self$`domains` <- ApiClient$new()$deserializeObj(this_object$`domains`, "array[character]", loadNamespace("llmpulse"))
       self$`country_code` <- this_object$`country_code`
+      self$`location_id` <- this_object$`location_id`
       self$`language_code` <- this_object$`language_code`
       self$`prompt` <- this_object$`prompt`
       self$`prompt_type` <- this_object$`prompt_type`

@@ -9,9 +9,10 @@
 #' @format An \code{R6Class} generator object
 #' @field project_id  integer
 #' @field enabled Fact Check is on for the project. When false data is empty. character
+#' @field fact_sheet  \link{FactCheckSheetRef} [optional]
 #' @field filters  \link{FactCheckFactsResponseFilters} [optional]
 #' @field max_facts The most facts that can be active at once integer [optional]
-#' @field facts_status idle, building, ready or failed, as in GET /fact_check/summary; null while Fact Check is off character [optional]
+#' @field facts_status idle, building, ready or failed, as in GET /fact_check/summary; null while Fact Check is off and for a fact sheet character [optional]
 #' @field facts_refreshed_at  character [optional]
 #' @field total  integer
 #' @field data  list(\link{FactCheckFact})
@@ -24,6 +25,7 @@ FactCheckFactsResponse <- R6::R6Class(
   public = list(
     `project_id` = NULL,
     `enabled` = NULL,
+    `fact_sheet` = NULL,
     `filters` = NULL,
     `max_facts` = NULL,
     `facts_status` = NULL,
@@ -39,13 +41,14 @@ FactCheckFactsResponse <- R6::R6Class(
     #' @param enabled Fact Check is on for the project. When false data is empty.
     #' @param total total
     #' @param data data
+    #' @param fact_sheet fact_sheet
     #' @param filters filters
     #' @param max_facts The most facts that can be active at once
-    #' @param facts_status idle, building, ready or failed, as in GET /fact_check/summary; null while Fact Check is off
+    #' @param facts_status idle, building, ready or failed, as in GET /fact_check/summary; null while Fact Check is off and for a fact sheet
     #' @param facts_refreshed_at facts_refreshed_at
     #' @param request_id request_id
     #' @param ... Other optional arguments.
-    initialize = function(`project_id`, `enabled`, `total`, `data`, `filters` = NULL, `max_facts` = NULL, `facts_status` = NULL, `facts_refreshed_at` = NULL, `request_id` = NULL, ...) {
+    initialize = function(`project_id`, `enabled`, `total`, `data`, `fact_sheet` = NULL, `filters` = NULL, `max_facts` = NULL, `facts_status` = NULL, `facts_refreshed_at` = NULL, `request_id` = NULL, ...) {
       if (!missing(`project_id`)) {
         if (!(is.numeric(`project_id`) && length(`project_id`) == 1)) {
           stop(paste("Error! Invalid data for `project_id`. Must be an integer:", `project_id`))
@@ -68,6 +71,10 @@ FactCheckFactsResponse <- R6::R6Class(
         stopifnot(is.vector(`data`), length(`data`) != 0)
         sapply(`data`, function(x) stopifnot(R6::is.R6(x)))
         self$`data` <- `data`
+      }
+      if (!is.null(`fact_sheet`)) {
+        stopifnot(R6::is.R6(`fact_sheet`))
+        self$`fact_sheet` <- `fact_sheet`
       }
       if (!is.null(`filters`)) {
         stopifnot(R6::is.R6(`filters`))
@@ -138,6 +145,10 @@ FactCheckFactsResponse <- R6::R6Class(
         FactCheckFactsResponseObject[["enabled"]] <-
           self$`enabled`
       }
+      if (!is.null(self$`fact_sheet`)) {
+        FactCheckFactsResponseObject[["fact_sheet"]] <-
+          self$extractSimpleType(self$`fact_sheet`)
+      }
       if (!is.null(self$`filters`)) {
         FactCheckFactsResponseObject[["filters"]] <-
           self$extractSimpleType(self$`filters`)
@@ -205,6 +216,11 @@ FactCheckFactsResponse <- R6::R6Class(
       if (!is.null(this_object$`enabled`)) {
         self$`enabled` <- this_object$`enabled`
       }
+      if (!is.null(this_object$`fact_sheet`)) {
+        `fact_sheet_object` <- FactCheckSheetRef$new()
+        `fact_sheet_object`$fromJSON(jsonlite::toJSON(this_object$`fact_sheet`, auto_unbox = TRUE, digits = NA))
+        self$`fact_sheet` <- `fact_sheet_object`
+      }
       if (!is.null(this_object$`filters`)) {
         `filters_object` <- FactCheckFactsResponseFilters$new()
         `filters_object`$fromJSON(jsonlite::toJSON(this_object$`filters`, auto_unbox = TRUE, digits = NA))
@@ -251,6 +267,7 @@ FactCheckFactsResponse <- R6::R6Class(
       this_object <- jsonlite::fromJSON(input_json)
       self$`project_id` <- this_object$`project_id`
       self$`enabled` <- this_object$`enabled`
+      self$`fact_sheet` <- FactCheckSheetRef$new()$fromJSON(jsonlite::toJSON(this_object$`fact_sheet`, auto_unbox = TRUE, digits = NA))
       self$`filters` <- FactCheckFactsResponseFilters$new()$fromJSON(jsonlite::toJSON(this_object$`filters`, auto_unbox = TRUE, digits = NA))
       self$`max_facts` <- this_object$`max_facts`
       self$`facts_status` <- this_object$`facts_status`

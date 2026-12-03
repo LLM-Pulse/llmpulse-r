@@ -12,6 +12,7 @@ Name | Type | Description | Notes
 **status** | **character** |  | [Enum: [confirmed, partly_true, not_error]] 
 **fixed_at** | **character** | When someone marked the source of the error fixed | [optional] 
 **project_id** | **integer** |  | 
+**fact_sheet** | [**FactCheckSheetRef**](FactCheckSheetRef.md) |  | [optional] 
 **from** | **character** |  | [optional] 
 **to** | **character** |  | [optional] 
 **explanation** | **character** | Why the claim is wrong | [optional] 

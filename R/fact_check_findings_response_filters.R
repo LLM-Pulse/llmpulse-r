@@ -7,6 +7,7 @@
 #' @title FactCheckFindingsResponseFilters
 #' @description FactCheckFindingsResponseFilters Class
 #' @format An \code{R6Class} generator object
+#' @field fact_sheet_id  integer [optional]
 #' @field status  character [optional]
 #' @field model  character [optional]
 #' @field fixed  character [optional]
@@ -16,6 +17,7 @@
 FactCheckFindingsResponseFilters <- R6::R6Class(
   "FactCheckFindingsResponseFilters",
   public = list(
+    `fact_sheet_id` = NULL,
     `status` = NULL,
     `model` = NULL,
     `fixed` = NULL,
@@ -23,11 +25,18 @@ FactCheckFindingsResponseFilters <- R6::R6Class(
     #' @description
     #' Initialize a new FactCheckFindingsResponseFilters class.
     #'
+    #' @param fact_sheet_id fact_sheet_id
     #' @param status status
     #' @param model model
     #' @param fixed fixed
     #' @param ... Other optional arguments.
-    initialize = function(`status` = NULL, `model` = NULL, `fixed` = NULL, ...) {
+    initialize = function(`fact_sheet_id` = NULL, `status` = NULL, `model` = NULL, `fixed` = NULL, ...) {
+      if (!is.null(`fact_sheet_id`)) {
+        if (!(is.numeric(`fact_sheet_id`) && length(`fact_sheet_id`) == 1)) {
+          stop(paste("Error! Invalid data for `fact_sheet_id`. Must be an integer:", `fact_sheet_id`))
+        }
+        self$`fact_sheet_id` <- `fact_sheet_id`
+      }
       if (!is.null(`status`)) {
         if (!(is.character(`status`) && length(`status`) == 1)) {
           stop(paste("Error! Invalid data for `status`. Must be a string:", `status`))
@@ -79,6 +88,10 @@ FactCheckFindingsResponseFilters <- R6::R6Class(
     #' @return A base R type, e.g. a list or numeric/character array.
     toSimpleType = function() {
       FactCheckFindingsResponseFiltersObject <- list()
+      if (!is.null(self$`fact_sheet_id`)) {
+        FactCheckFindingsResponseFiltersObject[["fact_sheet_id"]] <-
+          self$`fact_sheet_id`
+      }
       if (!is.null(self$`status`)) {
         FactCheckFindingsResponseFiltersObject[["status"]] <-
           self$`status`
@@ -101,6 +114,9 @@ FactCheckFindingsResponseFilters <- R6::R6Class(
     #' @return the instance of FactCheckFindingsResponseFilters
     fromJSON = function(input_json) {
       this_object <- jsonlite::fromJSON(input_json)
+      if (!is.null(this_object$`fact_sheet_id`)) {
+        self$`fact_sheet_id` <- this_object$`fact_sheet_id`
+      }
       if (!is.null(this_object$`status`)) {
         self$`status` <- this_object$`status`
       }
@@ -131,6 +147,7 @@ FactCheckFindingsResponseFilters <- R6::R6Class(
     #' @return the instance of FactCheckFindingsResponseFilters
     fromJSONString = function(input_json) {
       this_object <- jsonlite::fromJSON(input_json)
+      self$`fact_sheet_id` <- this_object$`fact_sheet_id`
       self$`status` <- this_object$`status`
       self$`model` <- this_object$`model`
       self$`fixed` <- this_object$`fixed`

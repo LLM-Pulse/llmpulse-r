@@ -9,12 +9,13 @@
 #' @format An \code{R6Class} generator object
 #' @field project_id  integer
 #' @field enabled Fact Check is on for the project. When false every count is zero. character
+#' @field fact_sheet  \link{FactCheckSheetRef} [optional]
 #' @field from  character
 #' @field to  character
 #' @field model The AI model the counts are narrowed to, or null for all character [optional]
-#' @field facts_status The read of the brand's site: idle before the first read, building while it runs, ready once read, failed when the last read failed; null while Fact Check is off character [optional]
+#' @field facts_status The read of the brand's site: idle before the first read, building while it runs, ready once read, failed when the last read failed; null while Fact Check is off and for a fact sheet character [optional]
 #' @field facts_refreshed_at  character [optional]
-#' @field first_results_at When the first check finished. Null until then. character [optional]
+#' @field first_results_at When the first check against the website finished. Null until then, and for a fact sheet. character [optional]
 #' @field first_check  \link{FactCheckSummaryResponseFirstCheck} [optional]
 #' @field answers_checked Answers checked in the window integer
 #' @field answers_with_error Checked answers holding at least one confirmed error integer [optional]
@@ -35,6 +36,7 @@ FactCheckSummaryResponse <- R6::R6Class(
   public = list(
     `project_id` = NULL,
     `enabled` = NULL,
+    `fact_sheet` = NULL,
     `from` = NULL,
     `to` = NULL,
     `model` = NULL,
@@ -65,10 +67,11 @@ FactCheckSummaryResponse <- R6::R6Class(
     #' @param accuracy Percentage of checked answers with no confirmed error, 0 to 100. Null until an answer was checked.
     #' @param findings findings
     #' @param accuracy_series Accuracy per tracking period, only for periods with checked answers
+    #' @param fact_sheet fact_sheet
     #' @param model The AI model the counts are narrowed to, or null for all
-    #' @param facts_status The read of the brand's site: idle before the first read, building while it runs, ready once read, failed when the last read failed; null while Fact Check is off
+    #' @param facts_status The read of the brand's site: idle before the first read, building while it runs, ready once read, failed when the last read failed; null while Fact Check is off and for a fact sheet
     #' @param facts_refreshed_at facts_refreshed_at
-    #' @param first_results_at When the first check finished. Null until then.
+    #' @param first_results_at When the first check against the website finished. Null until then, and for a fact sheet.
     #' @param first_check first_check
     #' @param answers_with_error Checked answers holding at least one confirmed error
     #' @param answers_waiting Answers queued for a check, project-wide
@@ -78,7 +81,7 @@ FactCheckSummaryResponse <- R6::R6Class(
     #' @param app_url The Fact Check page in the app
     #' @param request_id request_id
     #' @param ... Other optional arguments.
-    initialize = function(`project_id`, `enabled`, `from`, `to`, `answers_checked`, `accuracy`, `findings`, `accuracy_series`, `model` = NULL, `facts_status` = NULL, `facts_refreshed_at` = NULL, `first_results_at` = NULL, `first_check` = NULL, `answers_with_error` = NULL, `answers_waiting` = NULL, `findings_verifying` = NULL, `pages_stating_errors` = NULL, `granularity` = NULL, `app_url` = NULL, `request_id` = NULL, ...) {
+    initialize = function(`project_id`, `enabled`, `from`, `to`, `answers_checked`, `accuracy`, `findings`, `accuracy_series`, `fact_sheet` = NULL, `model` = NULL, `facts_status` = NULL, `facts_refreshed_at` = NULL, `first_results_at` = NULL, `first_check` = NULL, `answers_with_error` = NULL, `answers_waiting` = NULL, `findings_verifying` = NULL, `pages_stating_errors` = NULL, `granularity` = NULL, `app_url` = NULL, `request_id` = NULL, ...) {
       if (!missing(`project_id`)) {
         if (!(is.numeric(`project_id`) && length(`project_id`) == 1)) {
           stop(paste("Error! Invalid data for `project_id`. Must be an integer:", `project_id`))
@@ -120,6 +123,10 @@ FactCheckSummaryResponse <- R6::R6Class(
         stopifnot(is.vector(`accuracy_series`), length(`accuracy_series`) != 0)
         sapply(`accuracy_series`, function(x) stopifnot(R6::is.R6(x)))
         self$`accuracy_series` <- `accuracy_series`
+      }
+      if (!is.null(`fact_sheet`)) {
+        stopifnot(R6::is.R6(`fact_sheet`))
+        self$`fact_sheet` <- `fact_sheet`
       }
       if (!is.null(`model`)) {
         if (!(is.character(`model`) && length(`model`) == 1)) {
@@ -232,6 +239,10 @@ FactCheckSummaryResponse <- R6::R6Class(
         FactCheckSummaryResponseObject[["enabled"]] <-
           self$`enabled`
       }
+      if (!is.null(self$`fact_sheet`)) {
+        FactCheckSummaryResponseObject[["fact_sheet"]] <-
+          self$extractSimpleType(self$`fact_sheet`)
+      }
       if (!is.null(self$`from`)) {
         FactCheckSummaryResponseObject[["from"]] <-
           self$`from`
@@ -343,6 +354,11 @@ FactCheckSummaryResponse <- R6::R6Class(
       if (!is.null(this_object$`enabled`)) {
         self$`enabled` <- this_object$`enabled`
       }
+      if (!is.null(this_object$`fact_sheet`)) {
+        `fact_sheet_object` <- FactCheckSheetRef$new()
+        `fact_sheet_object`$fromJSON(jsonlite::toJSON(this_object$`fact_sheet`, auto_unbox = TRUE, digits = NA))
+        self$`fact_sheet` <- `fact_sheet_object`
+      }
       if (!is.null(this_object$`from`)) {
         self$`from` <- this_object$`from`
       }
@@ -424,6 +440,7 @@ FactCheckSummaryResponse <- R6::R6Class(
       this_object <- jsonlite::fromJSON(input_json)
       self$`project_id` <- this_object$`project_id`
       self$`enabled` <- this_object$`enabled`
+      self$`fact_sheet` <- FactCheckSheetRef$new()$fromJSON(jsonlite::toJSON(this_object$`fact_sheet`, auto_unbox = TRUE, digits = NA))
       self$`from` <- this_object$`from`
       self$`to` <- this_object$`to`
       self$`model` <- this_object$`model`

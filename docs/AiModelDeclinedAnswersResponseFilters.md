@@ -7,6 +7,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **model** | **character** |  | [optional] 
 **country_code** | **character** | Comma-separated country codes | [optional] 
+**location_id** | **character** | Comma-separated location ids or none | [optional] 
 **language_code** | **character** | Comma-separated language codes | [optional] 
 **collection_id** | **character** | Comma-separated collection ids | [optional] 
 **prompt_type** | **character** | Comma-separated prompt types | [optional] 

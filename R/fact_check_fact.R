@@ -11,6 +11,7 @@
 #' @field statement  character
 #' @field topic  character
 #' @field status active (in use), conflict (waiting for the team to pick a side), off (turned off by the team); a finding's fact may also be superseded or rejected character
+#' @field period The period a fact sheet's figure covers, such as 9M 2026 or FY 2025; null for a fact that is simply true now and for every fact read from the website character [optional]
 #' @field origin site or verification: read from the brand's website; customer_choice, customer_edit, manual: set by the brand's team character
 #' @field team Set by the brand's team rather than read from the site character
 #' @field source_url  character [optional]
@@ -27,6 +28,7 @@ FactCheckFact <- R6::R6Class(
     `statement` = NULL,
     `topic` = NULL,
     `status` = NULL,
+    `period` = NULL,
     `origin` = NULL,
     `team` = NULL,
     `source_url` = NULL,
@@ -43,12 +45,13 @@ FactCheckFact <- R6::R6Class(
     #' @param status active (in use), conflict (waiting for the team to pick a side), off (turned off by the team); a finding's fact may also be superseded or rejected
     #' @param origin site or verification: read from the brand's website; customer_choice, customer_edit, manual: set by the brand's team
     #' @param team Set by the brand's team rather than read from the site
+    #' @param period The period a fact sheet's figure covers, such as 9M 2026 or FY 2025; null for a fact that is simply true now and for every fact read from the website
     #' @param source_url source_url
     #' @param observed_on When the site was read for it
     #' @param original_statement The site's wording, when the team reworded the fact
     #' @param conflict_key Groups a conflict's options (the team's fact and what the site says against it)
     #' @param ... Other optional arguments.
-    initialize = function(`id`, `statement`, `topic`, `status`, `origin`, `team`, `source_url` = NULL, `observed_on` = NULL, `original_statement` = NULL, `conflict_key` = NULL, ...) {
+    initialize = function(`id`, `statement`, `topic`, `status`, `origin`, `team`, `period` = NULL, `source_url` = NULL, `observed_on` = NULL, `original_statement` = NULL, `conflict_key` = NULL, ...) {
       if (!missing(`id`)) {
         if (!(is.numeric(`id`) && length(`id`) == 1)) {
           stop(paste("Error! Invalid data for `id`. Must be an integer:", `id`))
@@ -90,6 +93,12 @@ FactCheckFact <- R6::R6Class(
           stop(paste("Error! Invalid data for `team`. Must be a boolean:", `team`))
         }
         self$`team` <- `team`
+      }
+      if (!is.null(`period`)) {
+        if (!(is.character(`period`) && length(`period`) == 1)) {
+          stop(paste("Error! Invalid data for `period`. Must be a string:", `period`))
+        }
+        self$`period` <- `period`
       }
       if (!is.null(`source_url`)) {
         if (!(is.character(`source_url`) && length(`source_url`) == 1)) {
@@ -164,6 +173,10 @@ FactCheckFact <- R6::R6Class(
         FactCheckFactObject[["status"]] <-
           self$`status`
       }
+      if (!is.null(self$`period`)) {
+        FactCheckFactObject[["period"]] <-
+          self$`period`
+      }
       if (!is.null(self$`origin`)) {
         FactCheckFactObject[["origin"]] <-
           self$`origin`
@@ -212,6 +225,9 @@ FactCheckFact <- R6::R6Class(
       }
       if (!is.null(this_object$`status`)) {
         self$`status` <- this_object$`status`
+      }
+      if (!is.null(this_object$`period`)) {
+        self$`period` <- this_object$`period`
       }
       if (!is.null(this_object$`origin`)) {
         if (!is.null(this_object$`origin`) && !(this_object$`origin` %in% c("site", "verification", "customer_choice", "customer_edit", "manual"))) {
@@ -262,6 +278,7 @@ FactCheckFact <- R6::R6Class(
       }
       self$`topic` <- this_object$`topic`
       self$`status` <- this_object$`status`
+      self$`period` <- this_object$`period`
       if (!is.null(this_object$`origin`) && !(this_object$`origin` %in% c("site", "verification", "customer_choice", "customer_edit", "manual"))) {
         stop(paste("Error! \"", this_object$`origin`, "\" cannot be assigned to `origin`. Must be \"site\", \"verification\", \"customer_choice\", \"customer_edit\", \"manual\".", sep = ""))
       }

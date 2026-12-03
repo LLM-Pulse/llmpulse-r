@@ -15,6 +15,7 @@
 #' @field status  character
 #' @field fixed_at When someone marked the source of the error fixed character [optional]
 #' @field project_id  integer
+#' @field fact_sheet  \link{FactCheckSheetRef} [optional]
 #' @field from  character [optional]
 #' @field to  character [optional]
 #' @field explanation Why the claim is wrong character [optional]
@@ -50,6 +51,7 @@ FactCheckFindingResponse <- R6::R6Class(
     `status` = NULL,
     `fixed_at` = NULL,
     `project_id` = NULL,
+    `fact_sheet` = NULL,
     `from` = NULL,
     `to` = NULL,
     `explanation` = NULL,
@@ -89,6 +91,7 @@ FactCheckFindingResponse <- R6::R6Class(
     #' @param series Share of the answers checked that repeat it, per tracking period
     #' @param truth What is true, from the brand's facts
     #' @param fixed_at When someone marked the source of the error fixed
+    #' @param fact_sheet fact_sheet
     #' @param from from
     #' @param to to
     #' @param explanation Why the claim is wrong
@@ -105,7 +108,7 @@ FactCheckFindingResponse <- R6::R6Class(
     #' @param app_url app_url
     #' @param request_id request_id
     #' @param ... Other optional arguments.
-    initialize = function(`id`, `title`, `topic`, `severity`, `status`, `project_id`, `answers`, `share`, `models`, `examples`, `pages`, `series`, `truth` = NULL, `fixed_at` = NULL, `from` = NULL, `to` = NULL, `explanation` = NULL, `evidence_quote` = NULL, `evidence_url` = NULL, `outdated` = NULL, `first_seen_at` = NULL, `last_seen_at` = NULL, `own_site` = NULL, `fact` = NULL, `pages_checked` = NULL, `granularity` = NULL, `fix_impact` = NULL, `app_url` = NULL, `request_id` = NULL, ...) {
+    initialize = function(`id`, `title`, `topic`, `severity`, `status`, `project_id`, `answers`, `share`, `models`, `examples`, `pages`, `series`, `truth` = NULL, `fixed_at` = NULL, `fact_sheet` = NULL, `from` = NULL, `to` = NULL, `explanation` = NULL, `evidence_quote` = NULL, `evidence_url` = NULL, `outdated` = NULL, `first_seen_at` = NULL, `last_seen_at` = NULL, `own_site` = NULL, `fact` = NULL, `pages_checked` = NULL, `granularity` = NULL, `fix_impact` = NULL, `app_url` = NULL, `request_id` = NULL, ...) {
       if (!missing(`id`)) {
         if (!(is.numeric(`id`) && length(`id`) == 1)) {
           stop(paste("Error! Invalid data for `id`. Must be an integer:", `id`))
@@ -191,6 +194,10 @@ FactCheckFindingResponse <- R6::R6Class(
           stop(paste("Error! Invalid data for `fixed_at`. Must be a string:", `fixed_at`))
         }
         self$`fixed_at` <- `fixed_at`
+      }
+      if (!is.null(`fact_sheet`)) {
+        stopifnot(R6::is.R6(`fact_sheet`))
+        self$`fact_sheet` <- `fact_sheet`
       }
       if (!is.null(`from`)) {
         if (!is.character(`from`)) {
@@ -343,6 +350,10 @@ FactCheckFindingResponse <- R6::R6Class(
         FactCheckFindingResponseObject[["project_id"]] <-
           self$`project_id`
       }
+      if (!is.null(self$`fact_sheet`)) {
+        FactCheckFindingResponseObject[["fact_sheet"]] <-
+          self$extractSimpleType(self$`fact_sheet`)
+      }
       if (!is.null(self$`from`)) {
         FactCheckFindingResponseObject[["from"]] <-
           self$`from`
@@ -493,6 +504,11 @@ FactCheckFindingResponse <- R6::R6Class(
       if (!is.null(this_object$`project_id`)) {
         self$`project_id` <- this_object$`project_id`
       }
+      if (!is.null(this_object$`fact_sheet`)) {
+        `fact_sheet_object` <- FactCheckSheetRef$new()
+        `fact_sheet_object`$fromJSON(jsonlite::toJSON(this_object$`fact_sheet`, auto_unbox = TRUE, digits = NA))
+        self$`fact_sheet` <- `fact_sheet_object`
+      }
       if (!is.null(this_object$`from`)) {
         self$`from` <- this_object$`from`
       }
@@ -598,6 +614,7 @@ FactCheckFindingResponse <- R6::R6Class(
       self$`status` <- this_object$`status`
       self$`fixed_at` <- this_object$`fixed_at`
       self$`project_id` <- this_object$`project_id`
+      self$`fact_sheet` <- FactCheckSheetRef$new()$fromJSON(jsonlite::toJSON(this_object$`fact_sheet`, auto_unbox = TRUE, digits = NA))
       self$`from` <- this_object$`from`
       self$`to` <- this_object$`to`
       self$`explanation` <- this_object$`explanation`

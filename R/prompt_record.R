@@ -14,11 +14,15 @@
 #' @field tags  list(\link{TagRef})
 #' @field country_code  character
 #' @field language_code  character
+#' @field location  \link{TrackingLocation} [optional]
+#' @field location_id Saved tracking location ID, or null for country-level prompts integer [optional]
+#' @field location_label Saved tracking location label, or null for country-level prompts character [optional]
+#' @field location_kind Saved tracking location kind (city, neighborhood or point), or null for country-level prompts character [optional]
 #' @field prompt_type Search intent: informational, navigational, commercial or transactional. Null until the prompt is classified character
 #' @field brand_kind Brand focus: brand, brand_other or non_brand. Null until the prompt is classified character
 #' @field last_executed_at Null until the prompt has run character
-#' @field tracked Whether scheduled runs include this prompt. False when its project is paused or beyond the plan's project limit, or when the prompt is beyond the plan's prompt limit (the oldest prompts up to the limit run) character
-#' @field untracked_reason Why tracked is false: pitch_project, paused, project_limit or prompt_limit. Null when tracked character
+#' @field tracked Whether scheduled runs include this prompt. False when its project is paused or beyond the plan's project limit, when the prompt is beyond the plan's prompt limit (the oldest prompts up to the limit run), or while a located prompt is waiting for location tracking rollout character
+#' @field untracked_reason Why tracked is false: pitch_project, paused, project_limit, prompt_limit or location_pending. Null when tracked character
 #' @field app_url Opens this prompt in the app. The link names its project, so it opens there for any user with access to that project character
 #' @importFrom R6 R6Class
 #' @importFrom jsonlite fromJSON toJSON
@@ -33,6 +37,10 @@ PromptRecord <- R6::R6Class(
     `tags` = NULL,
     `country_code` = NULL,
     `language_code` = NULL,
+    `location` = NULL,
+    `location_id` = NULL,
+    `location_label` = NULL,
+    `location_kind` = NULL,
     `prompt_type` = NULL,
     `brand_kind` = NULL,
     `last_executed_at` = NULL,
@@ -53,11 +61,15 @@ PromptRecord <- R6::R6Class(
     #' @param prompt_type Search intent: informational, navigational, commercial or transactional. Null until the prompt is classified
     #' @param brand_kind Brand focus: brand, brand_other or non_brand. Null until the prompt is classified
     #' @param last_executed_at Null until the prompt has run
-    #' @param tracked Whether scheduled runs include this prompt. False when its project is paused or beyond the plan's project limit, or when the prompt is beyond the plan's prompt limit (the oldest prompts up to the limit run)
-    #' @param untracked_reason Why tracked is false: pitch_project, paused, project_limit or prompt_limit. Null when tracked
+    #' @param tracked Whether scheduled runs include this prompt. False when its project is paused or beyond the plan's project limit, when the prompt is beyond the plan's prompt limit (the oldest prompts up to the limit run), or while a located prompt is waiting for location tracking rollout
+    #' @param untracked_reason Why tracked is false: pitch_project, paused, project_limit, prompt_limit or location_pending. Null when tracked
     #' @param app_url Opens this prompt in the app. The link names its project, so it opens there for any user with access to that project
+    #' @param location location
+    #' @param location_id Saved tracking location ID, or null for country-level prompts
+    #' @param location_label Saved tracking location label, or null for country-level prompts
+    #' @param location_kind Saved tracking location kind (city, neighborhood or point), or null for country-level prompts
     #' @param ... Other optional arguments.
-    initialize = function(`id`, `prompt_text`, `collection_id`, `collection_ids`, `tags`, `country_code`, `language_code`, `prompt_type`, `brand_kind`, `last_executed_at`, `tracked`, `untracked_reason`, `app_url`, ...) {
+    initialize = function(`id`, `prompt_text`, `collection_id`, `collection_ids`, `tags`, `country_code`, `language_code`, `prompt_type`, `brand_kind`, `last_executed_at`, `tracked`, `untracked_reason`, `app_url`, `location` = NULL, `location_id` = NULL, `location_label` = NULL, `location_kind` = NULL, ...) {
       if (!missing(`id`)) {
         if (!(is.numeric(`id`) && length(`id`) == 1)) {
           stop(paste("Error! Invalid data for `id`. Must be an integer:", `id`))
@@ -138,6 +150,28 @@ PromptRecord <- R6::R6Class(
         }
         self$`app_url` <- `app_url`
       }
+      if (!is.null(`location`)) {
+        stopifnot(R6::is.R6(`location`))
+        self$`location` <- `location`
+      }
+      if (!is.null(`location_id`)) {
+        if (!(is.numeric(`location_id`) && length(`location_id`) == 1)) {
+          stop(paste("Error! Invalid data for `location_id`. Must be an integer:", `location_id`))
+        }
+        self$`location_id` <- `location_id`
+      }
+      if (!is.null(`location_label`)) {
+        if (!(is.character(`location_label`) && length(`location_label`) == 1)) {
+          stop(paste("Error! Invalid data for `location_label`. Must be a string:", `location_label`))
+        }
+        self$`location_label` <- `location_label`
+      }
+      if (!is.null(`location_kind`)) {
+        if (!(is.character(`location_kind`) && length(`location_kind`) == 1)) {
+          stop(paste("Error! Invalid data for `location_kind`. Must be a string:", `location_kind`))
+        }
+        self$`location_kind` <- `location_kind`
+      }
     },
 
     #' @description
@@ -198,6 +232,22 @@ PromptRecord <- R6::R6Class(
       if (!is.null(self$`language_code`)) {
         PromptRecordObject[["language_code"]] <-
           self$`language_code`
+      }
+      if (!is.null(self$`location`)) {
+        PromptRecordObject[["location"]] <-
+          self$extractSimpleType(self$`location`)
+      }
+      if (!is.null(self$`location_id`)) {
+        PromptRecordObject[["location_id"]] <-
+          self$`location_id`
+      }
+      if (!is.null(self$`location_label`)) {
+        PromptRecordObject[["location_label"]] <-
+          self$`location_label`
+      }
+      if (!is.null(self$`location_kind`)) {
+        PromptRecordObject[["location_kind"]] <-
+          self$`location_kind`
       }
       if (!is.null(self$`prompt_type`)) {
         PromptRecordObject[["prompt_type"]] <-
@@ -277,6 +327,20 @@ PromptRecord <- R6::R6Class(
       if (!is.null(this_object$`language_code`)) {
         self$`language_code` <- this_object$`language_code`
       }
+      if (!is.null(this_object$`location`)) {
+        `location_object` <- TrackingLocation$new()
+        `location_object`$fromJSON(jsonlite::toJSON(this_object$`location`, auto_unbox = TRUE, digits = NA))
+        self$`location` <- `location_object`
+      }
+      if (!is.null(this_object$`location_id`)) {
+        self$`location_id` <- this_object$`location_id`
+      }
+      if (!is.null(this_object$`location_label`)) {
+        self$`location_label` <- this_object$`location_label`
+      }
+      if (!is.null(this_object$`location_kind`)) {
+        self$`location_kind` <- this_object$`location_kind`
+      }
       if (!is.null(this_object$`prompt_type`)) {
         self$`prompt_type` <- this_object$`prompt_type`
       }
@@ -327,6 +391,10 @@ PromptRecord <- R6::R6Class(
       self$`tags` <- ApiClient$new()$deserializeObj(this_object$`tags`, "array[TagRef]", loadNamespace("llmpulse"))
       self$`country_code` <- this_object$`country_code`
       self$`language_code` <- this_object$`language_code`
+      self$`location` <- TrackingLocation$new()$fromJSON(jsonlite::toJSON(this_object$`location`, auto_unbox = TRUE, digits = NA))
+      self$`location_id` <- this_object$`location_id`
+      self$`location_label` <- this_object$`location_label`
+      self$`location_kind` <- this_object$`location_kind`
       self$`prompt_type` <- this_object$`prompt_type`
       self$`brand_kind` <- this_object$`brand_kind`
       self$`last_executed_at` <- this_object$`last_executed_at`

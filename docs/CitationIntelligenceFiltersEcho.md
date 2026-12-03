@@ -12,6 +12,7 @@ Name | Type | Description | Notes
 **prompt** | **integer** | The prompt id filter | [optional] 
 **brand_kind** | **character** |  | [optional] 
 **country_code** | **character** |  | [optional] 
+**location_id** | **character** |  | [optional] 
 **language_code** | **character** |  | [optional] 
 **from** | **character** | As given | [optional] 
 **to** | **character** | As given | [optional] 

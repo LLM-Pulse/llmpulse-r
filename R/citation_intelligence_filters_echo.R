@@ -14,6 +14,7 @@
 #' @field prompt The prompt id filter integer [optional]
 #' @field brand_kind  character [optional]
 #' @field country_code  character [optional]
+#' @field location_id  character [optional]
 #' @field language_code  character [optional]
 #' @field from As given character [optional]
 #' @field to As given character [optional]
@@ -35,6 +36,7 @@ CitationIntelligenceFiltersEcho <- R6::R6Class(
     `prompt` = NULL,
     `brand_kind` = NULL,
     `country_code` = NULL,
+    `location_id` = NULL,
     `language_code` = NULL,
     `from` = NULL,
     `to` = NULL,
@@ -54,6 +56,7 @@ CitationIntelligenceFiltersEcho <- R6::R6Class(
     #' @param prompt The prompt id filter
     #' @param brand_kind brand_kind
     #' @param country_code country_code
+    #' @param location_id location_id
     #' @param language_code language_code
     #' @param from As given
     #' @param to As given
@@ -63,7 +66,7 @@ CitationIntelligenceFiltersEcho <- R6::R6Class(
     #' @param sentiment sentiment
     #' @param content_gap content_gap
     #' @param ... Other optional arguments.
-    initialize = function(`model` = NULL, `collection_id` = NULL, `collection_ids` = NULL, `domains` = NULL, `prompt` = NULL, `brand_kind` = NULL, `country_code` = NULL, `language_code` = NULL, `from` = NULL, `to` = NULL, `key` = NULL, `query` = NULL, `source_type` = NULL, `sentiment` = NULL, `content_gap` = NULL, ...) {
+    initialize = function(`model` = NULL, `collection_id` = NULL, `collection_ids` = NULL, `domains` = NULL, `prompt` = NULL, `brand_kind` = NULL, `country_code` = NULL, `location_id` = NULL, `language_code` = NULL, `from` = NULL, `to` = NULL, `key` = NULL, `query` = NULL, `source_type` = NULL, `sentiment` = NULL, `content_gap` = NULL, ...) {
       if (!is.null(`model`)) {
         if (!(is.character(`model`) && length(`model`) == 1)) {
           stop(paste("Error! Invalid data for `model`. Must be a string:", `model`))
@@ -103,6 +106,12 @@ CitationIntelligenceFiltersEcho <- R6::R6Class(
           stop(paste("Error! Invalid data for `country_code`. Must be a string:", `country_code`))
         }
         self$`country_code` <- `country_code`
+      }
+      if (!is.null(`location_id`)) {
+        if (!(is.character(`location_id`) && length(`location_id`) == 1)) {
+          stop(paste("Error! Invalid data for `location_id`. Must be a string:", `location_id`))
+        }
+        self$`location_id` <- `location_id`
       }
       if (!is.null(`language_code`)) {
         if (!(is.character(`language_code`) && length(`language_code`) == 1)) {
@@ -213,6 +222,10 @@ CitationIntelligenceFiltersEcho <- R6::R6Class(
         CitationIntelligenceFiltersEchoObject[["country_code"]] <-
           self$`country_code`
       }
+      if (!is.null(self$`location_id`)) {
+        CitationIntelligenceFiltersEchoObject[["location_id"]] <-
+          self$`location_id`
+      }
       if (!is.null(self$`language_code`)) {
         CitationIntelligenceFiltersEchoObject[["language_code"]] <-
           self$`language_code`
@@ -276,6 +289,9 @@ CitationIntelligenceFiltersEcho <- R6::R6Class(
       if (!is.null(this_object$`country_code`)) {
         self$`country_code` <- this_object$`country_code`
       }
+      if (!is.null(this_object$`location_id`)) {
+        self$`location_id` <- this_object$`location_id`
+      }
       if (!is.null(this_object$`language_code`)) {
         self$`language_code` <- this_object$`language_code`
       }
@@ -328,6 +344,7 @@ CitationIntelligenceFiltersEcho <- R6::R6Class(
       self$`prompt` <- this_object$`prompt`
       self$`brand_kind` <- this_object$`brand_kind`
       self$`country_code` <- this_object$`country_code`
+      self$`location_id` <- this_object$`location_id`
       self$`language_code` <- this_object$`language_code`
       self$`from` <- this_object$`from`
       self$`to` <- this_object$`to`

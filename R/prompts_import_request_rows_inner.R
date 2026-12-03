@@ -10,6 +10,7 @@
 #' @field prompt The prompt text, up to 2,000 bytes of UTF-8 text (about 2,000 characters in English, fewer with accented letters or non-Latin scripts). A longer new prompt skips the row, which comes back in row_errors; a row matching a prompt the project already tracks counts as a duplicate character
 #' @field country_code ISO 3166-1 alpha-2 code or country name (default the project country) character [optional]
 #' @field language_code ISO language code or language name (default the project language) character [optional]
+#' @field location_id Optional saved tracking location ID in this project (must match the row's country_code). Currently rolling out; accounts outside the rollout receive 403 ERR_INTEGRATION_UNAVAILABLE. integer [optional]
 #' @field tags Tag names for this prompt, created when missing list(character) [optional]
 #' @importFrom R6 R6Class
 #' @importFrom jsonlite fromJSON toJSON
@@ -20,6 +21,7 @@ PromptsImportRequestRowsInner <- R6::R6Class(
     `prompt` = NULL,
     `country_code` = NULL,
     `language_code` = NULL,
+    `location_id` = NULL,
     `tags` = NULL,
 
     #' @description
@@ -28,9 +30,10 @@ PromptsImportRequestRowsInner <- R6::R6Class(
     #' @param prompt The prompt text, up to 2,000 bytes of UTF-8 text (about 2,000 characters in English, fewer with accented letters or non-Latin scripts). A longer new prompt skips the row, which comes back in row_errors; a row matching a prompt the project already tracks counts as a duplicate
     #' @param country_code ISO 3166-1 alpha-2 code or country name (default the project country)
     #' @param language_code ISO language code or language name (default the project language)
+    #' @param location_id Optional saved tracking location ID in this project (must match the row's country_code). Currently rolling out; accounts outside the rollout receive 403 ERR_INTEGRATION_UNAVAILABLE.
     #' @param tags Tag names for this prompt, created when missing
     #' @param ... Other optional arguments.
-    initialize = function(`prompt`, `country_code` = NULL, `language_code` = NULL, `tags` = NULL, ...) {
+    initialize = function(`prompt`, `country_code` = NULL, `language_code` = NULL, `location_id` = NULL, `tags` = NULL, ...) {
       if (!missing(`prompt`)) {
         if (!(is.character(`prompt`) && length(`prompt`) == 1)) {
           stop(paste("Error! Invalid data for `prompt`. Must be a string:", `prompt`))
@@ -48,6 +51,12 @@ PromptsImportRequestRowsInner <- R6::R6Class(
           stop(paste("Error! Invalid data for `language_code`. Must be a string:", `language_code`))
         }
         self$`language_code` <- `language_code`
+      }
+      if (!is.null(`location_id`)) {
+        if (!(is.numeric(`location_id`) && length(`location_id`) == 1)) {
+          stop(paste("Error! Invalid data for `location_id`. Must be an integer:", `location_id`))
+        }
+        self$`location_id` <- `location_id`
       }
       if (!is.null(`tags`)) {
         stopifnot(is.vector(`tags`), length(`tags`) != 0)
@@ -99,6 +108,10 @@ PromptsImportRequestRowsInner <- R6::R6Class(
         PromptsImportRequestRowsInnerObject[["language_code"]] <-
           self$`language_code`
       }
+      if (!is.null(self$`location_id`)) {
+        PromptsImportRequestRowsInnerObject[["location_id"]] <-
+          self$`location_id`
+      }
       if (!is.null(self$`tags`)) {
         PromptsImportRequestRowsInnerObject[["tags"]] <-
           self$`tags`
@@ -121,6 +134,9 @@ PromptsImportRequestRowsInner <- R6::R6Class(
       }
       if (!is.null(this_object$`language_code`)) {
         self$`language_code` <- this_object$`language_code`
+      }
+      if (!is.null(this_object$`location_id`)) {
+        self$`location_id` <- this_object$`location_id`
       }
       if (!is.null(this_object$`tags`)) {
         self$`tags` <- ApiClient$new()$deserializeObj(this_object$`tags`, "array[character]", loadNamespace("llmpulse"))
@@ -149,6 +165,7 @@ PromptsImportRequestRowsInner <- R6::R6Class(
       self$`prompt` <- this_object$`prompt`
       self$`country_code` <- this_object$`country_code`
       self$`language_code` <- this_object$`language_code`
+      self$`location_id` <- this_object$`location_id`
       self$`tags` <- ApiClient$new()$deserializeObj(this_object$`tags`, "array[character]", loadNamespace("llmpulse"))
       self
     },

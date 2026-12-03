@@ -11,6 +11,7 @@
 #' @field to  character [optional]
 #' @field granularity day, week or month; day when not given character [optional]
 #' @field country_code Comma-separated country codes character [optional]
+#' @field location_id Comma-separated location ids or none character [optional]
 #' @field language_code Comma-separated language codes character [optional]
 #' @field collection_id Comma-separated collection ids character [optional]
 #' @field prompt_type Comma-separated prompt types character [optional]
@@ -26,6 +27,7 @@ AiModelInsightsFiltersEcho <- R6::R6Class(
     `to` = NULL,
     `granularity` = NULL,
     `country_code` = NULL,
+    `location_id` = NULL,
     `language_code` = NULL,
     `collection_id` = NULL,
     `prompt_type` = NULL,
@@ -39,13 +41,14 @@ AiModelInsightsFiltersEcho <- R6::R6Class(
     #' @param to to
     #' @param granularity day, week or month; day when not given
     #' @param country_code Comma-separated country codes
+    #' @param location_id Comma-separated location ids or none
     #' @param language_code Comma-separated language codes
     #' @param collection_id Comma-separated collection ids
     #' @param prompt_type Comma-separated prompt types
     #' @param brand_kind brand_kind
     #' @param competitors Competitor ids from the competitors parameter; empty when it was not given
     #' @param ... Other optional arguments.
-    initialize = function(`from` = NULL, `to` = NULL, `granularity` = NULL, `country_code` = NULL, `language_code` = NULL, `collection_id` = NULL, `prompt_type` = NULL, `brand_kind` = NULL, `competitors` = NULL, ...) {
+    initialize = function(`from` = NULL, `to` = NULL, `granularity` = NULL, `country_code` = NULL, `location_id` = NULL, `language_code` = NULL, `collection_id` = NULL, `prompt_type` = NULL, `brand_kind` = NULL, `competitors` = NULL, ...) {
       if (!is.null(`from`)) {
         if (!is.character(`from`)) {
           stop(paste("Error! Invalid data for `from`. Must be a string:", `from`))
@@ -69,6 +72,12 @@ AiModelInsightsFiltersEcho <- R6::R6Class(
           stop(paste("Error! Invalid data for `country_code`. Must be a string:", `country_code`))
         }
         self$`country_code` <- `country_code`
+      }
+      if (!is.null(`location_id`)) {
+        if (!(is.character(`location_id`) && length(`location_id`) == 1)) {
+          stop(paste("Error! Invalid data for `location_id`. Must be a string:", `location_id`))
+        }
+        self$`location_id` <- `location_id`
       }
       if (!is.null(`language_code`)) {
         if (!(is.character(`language_code`) && length(`language_code`) == 1)) {
@@ -148,6 +157,10 @@ AiModelInsightsFiltersEcho <- R6::R6Class(
         AiModelInsightsFiltersEchoObject[["country_code"]] <-
           self$`country_code`
       }
+      if (!is.null(self$`location_id`)) {
+        AiModelInsightsFiltersEchoObject[["location_id"]] <-
+          self$`location_id`
+      }
       if (!is.null(self$`language_code`)) {
         AiModelInsightsFiltersEchoObject[["language_code"]] <-
           self$`language_code`
@@ -190,6 +203,9 @@ AiModelInsightsFiltersEcho <- R6::R6Class(
       if (!is.null(this_object$`country_code`)) {
         self$`country_code` <- this_object$`country_code`
       }
+      if (!is.null(this_object$`location_id`)) {
+        self$`location_id` <- this_object$`location_id`
+      }
       if (!is.null(this_object$`language_code`)) {
         self$`language_code` <- this_object$`language_code`
       }
@@ -230,6 +246,7 @@ AiModelInsightsFiltersEcho <- R6::R6Class(
       self$`to` <- this_object$`to`
       self$`granularity` <- this_object$`granularity`
       self$`country_code` <- this_object$`country_code`
+      self$`location_id` <- this_object$`location_id`
       self$`language_code` <- this_object$`language_code`
       self$`collection_id` <- this_object$`collection_id`
       self$`prompt_type` <- this_object$`prompt_type`

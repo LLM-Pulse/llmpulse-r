@@ -10,6 +10,9 @@
 #' @field id  integer
 #' @field prompt_id  integer
 #' @field prompt_text  character
+#' @field location_id Saved tracking location ID of this answer's prompt, or null for country-level prompts integer [optional]
+#' @field location_label Saved tracking location label of this answer's prompt, or null for country-level prompts character [optional]
+#' @field location_kind Saved tracking location kind (city, neighborhood or point), or null for country-level prompts character [optional]
 #' @field model  character
 #' @field executed_at  character
 #' @field duration_ms Milliseconds our pipeline spent processing the collected answer, rounded to one decimal place numeric
@@ -31,6 +34,9 @@ AnswerRecord <- R6::R6Class(
     `id` = NULL,
     `prompt_id` = NULL,
     `prompt_text` = NULL,
+    `location_id` = NULL,
+    `location_label` = NULL,
+    `location_kind` = NULL,
     `model` = NULL,
     `executed_at` = NULL,
     `duration_ms` = NULL,
@@ -57,13 +63,16 @@ AnswerRecord <- R6::R6Class(
     #' @param mentions_count Mentions of your brand in the answer
     #' @param citations_count Citations of your brand in the answer
     #' @param app_url Opens this answer in the app. The link names its project, so it opens there for any user with access to that project
+    #' @param location_id Saved tracking location ID of this answer's prompt, or null for country-level prompts
+    #' @param location_label Saved tracking location label of this answer's prompt, or null for country-level prompts
+    #' @param location_kind Saved tracking location kind (city, neighborhood or point), or null for country-level prompts
     #' @param no_result_reason Present only when no_result is true. declined = the model declined to answer and response holds its reply; no_answer = no answer could be collected
     #' @param response The answer text, cut to 10,000 characters (without query)
     #' @param response_truncated Whether response was cut (without query)
     #' @param snippet The text around the first match (with query)
     #' @param match_count Matches of query in the answer (with query)
     #' @param ... Other optional arguments.
-    initialize = function(`id`, `prompt_id`, `prompt_text`, `model`, `executed_at`, `duration_ms`, `no_result`, `mentions_count`, `citations_count`, `app_url`, `no_result_reason` = NULL, `response` = NULL, `response_truncated` = NULL, `snippet` = NULL, `match_count` = NULL, ...) {
+    initialize = function(`id`, `prompt_id`, `prompt_text`, `model`, `executed_at`, `duration_ms`, `no_result`, `mentions_count`, `citations_count`, `app_url`, `location_id` = NULL, `location_label` = NULL, `location_kind` = NULL, `no_result_reason` = NULL, `response` = NULL, `response_truncated` = NULL, `snippet` = NULL, `match_count` = NULL, ...) {
       if (!missing(`id`)) {
         if (!(is.numeric(`id`) && length(`id`) == 1)) {
           stop(paste("Error! Invalid data for `id`. Must be an integer:", `id`))
@@ -127,6 +136,24 @@ AnswerRecord <- R6::R6Class(
           stop(paste("Error! Invalid data for `app_url`. Must be a URL:", `app_url`))
         }
         self$`app_url` <- `app_url`
+      }
+      if (!is.null(`location_id`)) {
+        if (!(is.numeric(`location_id`) && length(`location_id`) == 1)) {
+          stop(paste("Error! Invalid data for `location_id`. Must be an integer:", `location_id`))
+        }
+        self$`location_id` <- `location_id`
+      }
+      if (!is.null(`location_label`)) {
+        if (!(is.character(`location_label`) && length(`location_label`) == 1)) {
+          stop(paste("Error! Invalid data for `location_label`. Must be a string:", `location_label`))
+        }
+        self$`location_label` <- `location_label`
+      }
+      if (!is.null(`location_kind`)) {
+        if (!(is.character(`location_kind`) && length(`location_kind`) == 1)) {
+          stop(paste("Error! Invalid data for `location_kind`. Must be a string:", `location_kind`))
+        }
+        self$`location_kind` <- `location_kind`
       }
       if (!is.null(`no_result_reason`)) {
         if (!(`no_result_reason` %in% c("declined", "no_answer"))) {
@@ -206,6 +233,18 @@ AnswerRecord <- R6::R6Class(
         AnswerRecordObject[["prompt_text"]] <-
           self$`prompt_text`
       }
+      if (!is.null(self$`location_id`)) {
+        AnswerRecordObject[["location_id"]] <-
+          self$`location_id`
+      }
+      if (!is.null(self$`location_label`)) {
+        AnswerRecordObject[["location_label"]] <-
+          self$`location_label`
+      }
+      if (!is.null(self$`location_kind`)) {
+        AnswerRecordObject[["location_kind"]] <-
+          self$`location_kind`
+      }
       if (!is.null(self$`model`)) {
         AnswerRecordObject[["model"]] <-
           self$`model`
@@ -272,6 +311,15 @@ AnswerRecord <- R6::R6Class(
       }
       if (!is.null(this_object$`prompt_text`)) {
         self$`prompt_text` <- this_object$`prompt_text`
+      }
+      if (!is.null(this_object$`location_id`)) {
+        self$`location_id` <- this_object$`location_id`
+      }
+      if (!is.null(this_object$`location_label`)) {
+        self$`location_label` <- this_object$`location_label`
+      }
+      if (!is.null(this_object$`location_kind`)) {
+        self$`location_kind` <- this_object$`location_kind`
       }
       if (!is.null(this_object$`model`)) {
         if (!is.null(this_object$`model`) && !(this_object$`model` %in% c("chatgpt", "perplexity", "ai_mode", "ai_overview", "gemini", "copilot", "amazon_rufus", "claude", "grok", "deepseek", "naver_ai", "baidu_ai", "meta_ai", "naver_ai_tab", "qwen", "doubao", "bing_ai_mode", "bing_ai_overview"))) {
@@ -343,6 +391,9 @@ AnswerRecord <- R6::R6Class(
       self$`id` <- this_object$`id`
       self$`prompt_id` <- this_object$`prompt_id`
       self$`prompt_text` <- this_object$`prompt_text`
+      self$`location_id` <- this_object$`location_id`
+      self$`location_label` <- this_object$`location_label`
+      self$`location_kind` <- this_object$`location_kind`
       if (!is.null(this_object$`model`) && !(this_object$`model` %in% c("chatgpt", "perplexity", "ai_mode", "ai_overview", "gemini", "copilot", "amazon_rufus", "claude", "grok", "deepseek", "naver_ai", "baidu_ai", "meta_ai", "naver_ai_tab", "qwen", "doubao", "bing_ai_mode", "bing_ai_overview"))) {
         stop(paste("Error! \"", this_object$`model`, "\" cannot be assigned to `model`. Must be \"chatgpt\", \"perplexity\", \"ai_mode\", \"ai_overview\", \"gemini\", \"copilot\", \"amazon_rufus\", \"claude\", \"grok\", \"deepseek\", \"naver_ai\", \"baidu_ai\", \"meta_ai\", \"naver_ai_tab\", \"qwen\", \"doubao\", \"bing_ai_mode\", \"bing_ai_overview\".", sep = ""))
       }

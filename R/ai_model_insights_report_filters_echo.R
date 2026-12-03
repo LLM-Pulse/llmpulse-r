@@ -11,6 +11,7 @@
 #' @field to  character
 #' @field granularity  character
 #' @field country_code Comma-separated country codes character [optional]
+#' @field location_id Comma-separated location ids or none character [optional]
 #' @field language_code Comma-separated language codes character [optional]
 #' @field collection_id Comma-separated collection ids character [optional]
 #' @field prompt_type Comma-separated prompt types character [optional]
@@ -29,6 +30,7 @@ AiModelInsightsReportFiltersEcho <- R6::R6Class(
     `to` = NULL,
     `granularity` = NULL,
     `country_code` = NULL,
+    `location_id` = NULL,
     `language_code` = NULL,
     `collection_id` = NULL,
     `prompt_type` = NULL,
@@ -46,6 +48,7 @@ AiModelInsightsReportFiltersEcho <- R6::R6Class(
     #' @param granularity granularity
     #' @param competitors Competitor ids from the competitors parameter; empty when it was not given
     #' @param country_code Comma-separated country codes
+    #' @param location_id Comma-separated location ids or none
     #' @param language_code Comma-separated language codes
     #' @param collection_id Comma-separated collection ids
     #' @param prompt_type Comma-separated prompt types
@@ -54,7 +57,7 @@ AiModelInsightsReportFiltersEcho <- R6::R6Class(
     #' @param brand1 Position distribution only. The id, as a string, of the competitor compared as the first brand; left out for the project brand
     #' @param brand2 Position distribution only. The id, as a string, of the competitor compared as the second brand, by default the competitor with the most mentions; left out when the project has none to compare
     #' @param ... Other optional arguments.
-    initialize = function(`from`, `to`, `granularity`, `competitors`, `country_code` = NULL, `language_code` = NULL, `collection_id` = NULL, `prompt_type` = NULL, `brand_kind` = NULL, `model` = NULL, `brand1` = NULL, `brand2` = NULL, ...) {
+    initialize = function(`from`, `to`, `granularity`, `competitors`, `country_code` = NULL, `location_id` = NULL, `language_code` = NULL, `collection_id` = NULL, `prompt_type` = NULL, `brand_kind` = NULL, `model` = NULL, `brand1` = NULL, `brand2` = NULL, ...) {
       if (!missing(`from`)) {
         if (!(is.character(`from`) && length(`from`) == 1)) {
           stop(paste("Error! Invalid data for `from`. Must be a string:", `from`))
@@ -86,6 +89,12 @@ AiModelInsightsReportFiltersEcho <- R6::R6Class(
           stop(paste("Error! Invalid data for `country_code`. Must be a string:", `country_code`))
         }
         self$`country_code` <- `country_code`
+      }
+      if (!is.null(`location_id`)) {
+        if (!(is.character(`location_id`) && length(`location_id`) == 1)) {
+          stop(paste("Error! Invalid data for `location_id`. Must be a string:", `location_id`))
+        }
+        self$`location_id` <- `location_id`
       }
       if (!is.null(`language_code`)) {
         if (!(is.character(`language_code`) && length(`language_code`) == 1)) {
@@ -181,6 +190,10 @@ AiModelInsightsReportFiltersEcho <- R6::R6Class(
         AiModelInsightsReportFiltersEchoObject[["country_code"]] <-
           self$`country_code`
       }
+      if (!is.null(self$`location_id`)) {
+        AiModelInsightsReportFiltersEchoObject[["location_id"]] <-
+          self$`location_id`
+      }
       if (!is.null(self$`language_code`)) {
         AiModelInsightsReportFiltersEchoObject[["language_code"]] <-
           self$`language_code`
@@ -238,6 +251,9 @@ AiModelInsightsReportFiltersEcho <- R6::R6Class(
       if (!is.null(this_object$`country_code`)) {
         self$`country_code` <- this_object$`country_code`
       }
+      if (!is.null(this_object$`location_id`)) {
+        self$`location_id` <- this_object$`location_id`
+      }
       if (!is.null(this_object$`language_code`)) {
         self$`language_code` <- this_object$`language_code`
       }
@@ -293,6 +309,7 @@ AiModelInsightsReportFiltersEcho <- R6::R6Class(
       }
       self$`granularity` <- this_object$`granularity`
       self$`country_code` <- this_object$`country_code`
+      self$`location_id` <- this_object$`location_id`
       self$`language_code` <- this_object$`language_code`
       self$`collection_id` <- this_object$`collection_id`
       self$`prompt_type` <- this_object$`prompt_type`

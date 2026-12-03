@@ -9,6 +9,7 @@
 #' @format An \code{R6Class} generator object
 #' @field model  character [optional]
 #' @field country_code Comma-separated country codes character [optional]
+#' @field location_id Comma-separated location ids or none character [optional]
 #' @field language_code Comma-separated language codes character [optional]
 #' @field collection_id Comma-separated collection ids character [optional]
 #' @field prompt_type Comma-separated prompt types character [optional]
@@ -21,6 +22,7 @@ AiModelDeclinedAnswersResponseFilters <- R6::R6Class(
   public = list(
     `model` = NULL,
     `country_code` = NULL,
+    `location_id` = NULL,
     `language_code` = NULL,
     `collection_id` = NULL,
     `prompt_type` = NULL,
@@ -31,12 +33,13 @@ AiModelDeclinedAnswersResponseFilters <- R6::R6Class(
     #'
     #' @param model model
     #' @param country_code Comma-separated country codes
+    #' @param location_id Comma-separated location ids or none
     #' @param language_code Comma-separated language codes
     #' @param collection_id Comma-separated collection ids
     #' @param prompt_type Comma-separated prompt types
     #' @param brand_kind brand_kind
     #' @param ... Other optional arguments.
-    initialize = function(`model` = NULL, `country_code` = NULL, `language_code` = NULL, `collection_id` = NULL, `prompt_type` = NULL, `brand_kind` = NULL, ...) {
+    initialize = function(`model` = NULL, `country_code` = NULL, `location_id` = NULL, `language_code` = NULL, `collection_id` = NULL, `prompt_type` = NULL, `brand_kind` = NULL, ...) {
       if (!is.null(`model`)) {
         if (!(is.character(`model`) && length(`model`) == 1)) {
           stop(paste("Error! Invalid data for `model`. Must be a string:", `model`))
@@ -48,6 +51,12 @@ AiModelDeclinedAnswersResponseFilters <- R6::R6Class(
           stop(paste("Error! Invalid data for `country_code`. Must be a string:", `country_code`))
         }
         self$`country_code` <- `country_code`
+      }
+      if (!is.null(`location_id`)) {
+        if (!(is.character(`location_id`) && length(`location_id`) == 1)) {
+          stop(paste("Error! Invalid data for `location_id`. Must be a string:", `location_id`))
+        }
+        self$`location_id` <- `location_id`
       }
       if (!is.null(`language_code`)) {
         if (!(is.character(`language_code`) && length(`language_code`) == 1)) {
@@ -114,6 +123,10 @@ AiModelDeclinedAnswersResponseFilters <- R6::R6Class(
         AiModelDeclinedAnswersResponseFiltersObject[["country_code"]] <-
           self$`country_code`
       }
+      if (!is.null(self$`location_id`)) {
+        AiModelDeclinedAnswersResponseFiltersObject[["location_id"]] <-
+          self$`location_id`
+      }
       if (!is.null(self$`language_code`)) {
         AiModelDeclinedAnswersResponseFiltersObject[["language_code"]] <-
           self$`language_code`
@@ -145,6 +158,9 @@ AiModelDeclinedAnswersResponseFilters <- R6::R6Class(
       }
       if (!is.null(this_object$`country_code`)) {
         self$`country_code` <- this_object$`country_code`
+      }
+      if (!is.null(this_object$`location_id`)) {
+        self$`location_id` <- this_object$`location_id`
       }
       if (!is.null(this_object$`language_code`)) {
         self$`language_code` <- this_object$`language_code`
@@ -181,6 +197,7 @@ AiModelDeclinedAnswersResponseFilters <- R6::R6Class(
       this_object <- jsonlite::fromJSON(input_json)
       self$`model` <- this_object$`model`
       self$`country_code` <- this_object$`country_code`
+      self$`location_id` <- this_object$`location_id`
       self$`language_code` <- this_object$`language_code`
       self$`collection_id` <- this_object$`collection_id`
       self$`prompt_type` <- this_object$`prompt_type`

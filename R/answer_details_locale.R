@@ -9,6 +9,7 @@
 #' @format An \code{R6Class} generator object
 #' @field country_code  character [optional]
 #' @field language_code  character [optional]
+#' @field location  \link{TrackingLocation} [optional]
 #' @importFrom R6 R6Class
 #' @importFrom jsonlite fromJSON toJSON
 #' @export
@@ -17,14 +18,16 @@ AnswerDetailsLocale <- R6::R6Class(
   public = list(
     `country_code` = NULL,
     `language_code` = NULL,
+    `location` = NULL,
 
     #' @description
     #' Initialize a new AnswerDetailsLocale class.
     #'
     #' @param country_code country_code
     #' @param language_code language_code
+    #' @param location location
     #' @param ... Other optional arguments.
-    initialize = function(`country_code` = NULL, `language_code` = NULL, ...) {
+    initialize = function(`country_code` = NULL, `language_code` = NULL, `location` = NULL, ...) {
       if (!is.null(`country_code`)) {
         if (!(is.character(`country_code`) && length(`country_code`) == 1)) {
           stop(paste("Error! Invalid data for `country_code`. Must be a string:", `country_code`))
@@ -36,6 +39,10 @@ AnswerDetailsLocale <- R6::R6Class(
           stop(paste("Error! Invalid data for `language_code`. Must be a string:", `language_code`))
         }
         self$`language_code` <- `language_code`
+      }
+      if (!is.null(`location`)) {
+        stopifnot(R6::is.R6(`location`))
+        self$`location` <- `location`
       }
     },
 
@@ -78,7 +85,34 @@ AnswerDetailsLocale <- R6::R6Class(
         AnswerDetailsLocaleObject[["language_code"]] <-
           self$`language_code`
       }
+      if (!is.null(self$`location`)) {
+        AnswerDetailsLocaleObject[["location"]] <-
+          self$extractSimpleType(self$`location`)
+      }
       return(AnswerDetailsLocaleObject)
+    },
+
+    extractSimpleType = function(x) {
+      if (R6::is.R6(x)) {
+        return(x$toSimpleType())
+      } else if (!self$hasNestedR6(x)) {
+        return(x)
+      }
+      lapply(x, self$extractSimpleType)
+    },
+
+    hasNestedR6 = function(x) {
+      if (R6::is.R6(x)) {
+        return(TRUE)
+      }
+      if (is.list(x)) {
+        for (item in x) {
+          if (self$hasNestedR6(item)) {
+            return(TRUE)
+          }
+        }
+      }
+      FALSE
     },
 
     #' @description
@@ -93,6 +127,11 @@ AnswerDetailsLocale <- R6::R6Class(
       }
       if (!is.null(this_object$`language_code`)) {
         self$`language_code` <- this_object$`language_code`
+      }
+      if (!is.null(this_object$`location`)) {
+        `location_object` <- TrackingLocation$new()
+        `location_object`$fromJSON(jsonlite::toJSON(this_object$`location`, auto_unbox = TRUE, digits = NA))
+        self$`location` <- `location_object`
       }
       self
     },
@@ -117,6 +156,7 @@ AnswerDetailsLocale <- R6::R6Class(
       this_object <- jsonlite::fromJSON(input_json)
       self$`country_code` <- this_object$`country_code`
       self$`language_code` <- this_object$`language_code`
+      self$`location` <- TrackingLocation$new()$fromJSON(jsonlite::toJSON(this_object$`location`, auto_unbox = TRUE, digits = NA))
       self
     },
 

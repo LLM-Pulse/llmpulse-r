@@ -9,6 +9,7 @@
 #' @format An \code{R6Class} generator object
 #' @field id  integer [optional]
 #' @field raw_input  character [optional]
+#' @field location_id  integer [optional]
 #' @field status  character [optional]
 #' @importFrom R6 R6Class
 #' @importFrom jsonlite fromJSON toJSON
@@ -18,6 +19,7 @@ PromptsCreateResponseDataInner <- R6::R6Class(
   public = list(
     `id` = NULL,
     `raw_input` = NULL,
+    `location_id` = NULL,
     `status` = NULL,
 
     #' @description
@@ -25,9 +27,10 @@ PromptsCreateResponseDataInner <- R6::R6Class(
     #'
     #' @param id id
     #' @param raw_input raw_input
+    #' @param location_id location_id
     #' @param status status
     #' @param ... Other optional arguments.
-    initialize = function(`id` = NULL, `raw_input` = NULL, `status` = NULL, ...) {
+    initialize = function(`id` = NULL, `raw_input` = NULL, `location_id` = NULL, `status` = NULL, ...) {
       if (!is.null(`id`)) {
         if (!(is.numeric(`id`) && length(`id`) == 1)) {
           stop(paste("Error! Invalid data for `id`. Must be an integer:", `id`))
@@ -39,6 +42,12 @@ PromptsCreateResponseDataInner <- R6::R6Class(
           stop(paste("Error! Invalid data for `raw_input`. Must be a string:", `raw_input`))
         }
         self$`raw_input` <- `raw_input`
+      }
+      if (!is.null(`location_id`)) {
+        if (!(is.numeric(`location_id`) && length(`location_id`) == 1)) {
+          stop(paste("Error! Invalid data for `location_id`. Must be an integer:", `location_id`))
+        }
+        self$`location_id` <- `location_id`
       }
       if (!is.null(`status`)) {
         if (!(`status` %in% c("created", "exists"))) {
@@ -90,6 +99,10 @@ PromptsCreateResponseDataInner <- R6::R6Class(
         PromptsCreateResponseDataInnerObject[["raw_input"]] <-
           self$`raw_input`
       }
+      if (!is.null(self$`location_id`)) {
+        PromptsCreateResponseDataInnerObject[["location_id"]] <-
+          self$`location_id`
+      }
       if (!is.null(self$`status`)) {
         PromptsCreateResponseDataInnerObject[["status"]] <-
           self$`status`
@@ -109,6 +122,9 @@ PromptsCreateResponseDataInner <- R6::R6Class(
       }
       if (!is.null(this_object$`raw_input`)) {
         self$`raw_input` <- this_object$`raw_input`
+      }
+      if (!is.null(this_object$`location_id`)) {
+        self$`location_id` <- this_object$`location_id`
       }
       if (!is.null(this_object$`status`)) {
         if (!is.null(this_object$`status`) && !(this_object$`status` %in% c("created", "exists"))) {
@@ -139,6 +155,7 @@ PromptsCreateResponseDataInner <- R6::R6Class(
       this_object <- jsonlite::fromJSON(input_json)
       self$`id` <- this_object$`id`
       self$`raw_input` <- this_object$`raw_input`
+      self$`location_id` <- this_object$`location_id`
       if (!is.null(this_object$`status`) && !(this_object$`status` %in% c("created", "exists"))) {
         stop(paste("Error! \"", this_object$`status`, "\" cannot be assigned to `status`. Must be \"created\", \"exists\".", sep = ""))
       }
